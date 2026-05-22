@@ -1,0 +1,190 @@
+@model IEnumerable<DailyCup.Models.Order>
+@using DailyCup.Models
+
+@{
+    ViewData["Title"] = "My Orders";
+    var reviewedIds = ViewBag.ReviewedProductIds as List<int> ?? new List<int>();
+}
+
+<div class="container pt-28 pb-12">
+    <div class="flex items-center justify-between mb-8">
+        <div>
+            <h1 class="text-4xl font-display font-bold tracking-tight">My Orders</h1>
+            <p class="text-muted-foreground mt-1">Track your current orders and review past purchases.</p>
+        </div>
+        <a href="/Customer" class="inline-flex items-center justify-center rounded-md text-sm font-medium bg-primary text-primary-foreground hover:bg-primary/90 h-10 px-4 gap-2 transition-colors">
+            Order More
+        </a>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded-xl mb-6">@TempData["SuccessMessage"]</div>
+    }
+
+    @if (!Model.Any())
+    {
+        <div class="text-center py-20 flex flex-col items-center">
+            <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="text-muted-foreground/40 mb-6"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+            <h2 class="text-2xl font-semibold mb-2">No orders yet</h2>
+            <a href="/Customer" class="mt-4 inline-flex items-center justify-center rounded-md text-sm font-medium bg-primary text-primary-foreground hover:bg-primary/90 h-11 px-8 transition-colors">Browse Menu</a>
+        </div>
+    }
+    else
+    {
+        <div class="space-y-4">
+            @foreach (var order in Model)
+            {
+                var statusColor = order.Status switch {
+                    OrderStatus.Pending    => "bg-amber-100 text-amber-700",
+                    OrderStatus.Preparing  => "bg-blue-100 text-blue-700",
+                    OrderStatus.Ready      => "bg-green-100 text-green-700",
+                    OrderStatus.Completed  => "bg-gray-100 text-gray-600",
+                    OrderStatus.Cancelled  => "bg-red-100 text-red-700",
+                    _                      => "bg-muted text-muted-foreground"
+                };
+                bool isActive = order.Status == OrderStatus.Pending || order.Status == OrderStatus.Preparing || order.Status == OrderStatus.Ready;
+
+                <div class="bg-card border rounded-xl shadow-sm overflow-hidden @(isActive ? "border-primary/30 ring-1 ring-primary/20" : "")">
+                    <!-- Header -->
+                    <div class="flex items-center justify-between px-6 py-4 border-b border-border bg-muted/30">
+                        <div class="flex items-center gap-4">
+                            <div>
+                                <p class="text-xs text-muted-foreground">Order</p>
+                                <p class="font-bold text-lg text-primary">#@order.Id</p>
+                            </div>
+                            <div>
+                                <p class="text-xs text-muted-foreground">Date</p>
+                                <p class="font-medium text-sm">@order.OrderDate.ToLocalTime().ToString("MMM dd, yyyy")</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full @statusColor">
+                                @if (isActive) { <span class="w-1.5 h-1.5 rounded-full bg-current inline-block animate-pulse"></span> }
+                                @order.Status
+                            </span>
+                            <span class="font-bold text-lg">৳@order.TotalAmount.ToString("F2")</span>
+                            @if (isActive)
+                            {
+                                <a href="/Customer/TrackOrder/@order.Id" class="inline-flex items-center justify-center rounded-md text-sm font-medium bg-primary text-primary-foreground hover:bg-primary/90 h-9 px-3 gap-1.5 transition-colors">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                                    Track
+                                </a>
+                            }
+                            else
+                            {
+                                <a href="/Customer/TrackOrder/@order.Id" class="inline-flex items-center justify-center rounded-md text-sm font-medium border border-input bg-background hover:bg-accent h-9 px-3 gap-1.5 transition-colors">
+                                    View
+                                </a>
+                            }
+                        </div>
+                    </div>
+
+                    <!-- Items + mini tracker -->
+                    <div class="px-6 py-4">
+                        <div class="flex flex-wrap gap-2 mb-3">
+                            @foreach (var detail in order.OrderDetails)
+                            {
+                                <span class="bg-muted text-muted-foreground text-xs px-2 py-1 rounded-full">
+                                    <span class="font-semibold text-foreground">@detail.Quantity×</span> @detail.Product?.Name
+                                </span>
+                            }
+                        </div>
+
+                        <!-- Mini Progress Bar -->
+                        @if (order.Status != OrderStatus.Cancelled)
+                        {
+                            var steps = new[] { "Pending", "Preparing", "Ready", "Completed" };
+                            var curIdx = Array.IndexOf(steps, order.Status.ToString());
+                            <div style="display:flex; align-items:center; gap:4px; margin-top:8px;">
+                                @for (int i = 0; i < steps.Length; i++)
+                                {
+                                    bool done = i <= curIdx;
+                                    <div style="flex:1;">
+                                        <div style="height:4px; border-radius:2px; background:@(done ? "#7c3d1a" : "#e5e7eb");"></div>
+                                        <p style="font-size:0.65rem; color:@(done ? "#7c3d1a" : "#9ca3af"); margin-top:3px; text-align:center;">@steps[i]</p>
+                                    </div>
+                                    @if (i < steps.Length - 1)
+                                    {
+                                        <div style="width:4px;"></div>
+                                    }
+                                }
+                            </div>
+                        }
+
+                        <!-- Review Section for Completed Orders -->
+                        @if (order.Status == OrderStatus.Completed)
+                        {
+                            var unreviewedItems = order.OrderDetails.Where(d => !reviewedIds.Contains(d.ProductId)).ToList();
+                            @if (unreviewedItems.Any())
+                            {
+                                <details class="mt-4">
+                                    <summary class="text-sm font-medium text-primary cursor-pointer hover:underline"> Rate your order items</summary>
+                                    <div class="mt-3 space-y-3 pl-2 border-l-2 border-primary/20">
+                                        @foreach (var detail in unreviewedItems)
+                                        {
+                                            <div class="bg-muted/50 rounded-lg p-4">
+                                                <p class="font-medium text-sm text-foreground mb-3">@detail.Product?.Name</p>
+                                                <form asp-action="SubmitReview" asp-controller="Customer" method="post" class="space-y-3">
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="orderId" value="@order.Id" />
+                                                    <input type="hidden" name="productId" value="@detail.ProductId" />
+                                                    <!-- Star Rating -->
+                                                    <div class="flex items-center gap-1" id="stars-@order.Id-@detail.ProductId">
+                                                        @for (int s = 1; s <= 5; s++)
+                                                        {
+                                                            <label style="cursor:pointer;">
+                                                                <input type="radio" name="rating" value="@s" class="sr-only" required />
+                                                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#d1d5db" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="star-icon hover:fill-amber-400 hover:stroke-amber-400 transition-colors"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                                                            </label>
+                                                        }
+                                                    </div>
+                                                    <textarea name="comment" rows="2" placeholder="Optional comment..." class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring resize-none"></textarea>
+                                                    <button type="submit" class="inline-flex items-center justify-center rounded-md text-sm font-medium bg-primary text-primary-foreground hover:bg-primary/90 h-9 px-4 transition-colors">
+                                                        Submit Review
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        }
+                                    </div>
+                                </details>
+                            }
+                            else
+                            {
+                                <p class="text-xs text-muted-foreground mt-3 italic">“ You've reviewed all items in this order.</p>
+                            }
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+<script>
+    // Interactive star rating
+    document.querySelectorAll('[id^="stars-"]').forEach(container => {
+        const labels = container.querySelectorAll('label');
+        const svgs = container.querySelectorAll('svg');
+        labels.forEach((label, i) => {
+            label.addEventListener('mouseover', () => svgs.forEach((s, j) => {
+                s.setAttribute('fill', j <= i ? '#f59e0b' : 'none');
+                s.setAttribute('stroke', j <= i ? '#f59e0b' : '#d1d5db');
+            }));
+            label.addEventListener('mouseout', () => {
+                const checked = container.querySelector('input[type=radio]:checked');
+                const checkedIdx = checked ? parseInt(checked.value) - 1 : -1;
+                svgs.forEach((s, j) => {
+                    s.setAttribute('fill', j <= checkedIdx ? '#f59e0b' : 'none');
+                    s.setAttribute('stroke', j <= checkedIdx ? '#f59e0b' : '#d1d5db');
+                });
+            });
+            label.querySelector('input').addEventListener('change', () => {
+                svgs.forEach((s, j) => {
+                    s.setAttribute('fill', j <= i ? '#f59e0b' : 'none');
+                    s.setAttribute('stroke', j <= i ? '#f59e0b' : '#d1d5db');
+                });
+            });
+        });
+    });
+</script>

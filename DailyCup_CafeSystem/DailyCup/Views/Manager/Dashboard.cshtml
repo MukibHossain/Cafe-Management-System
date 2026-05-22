@@ -1,0 +1,153 @@
+@model IEnumerable<DailyCup.Models.Order>
+@using DailyCup.Models
+
+@{
+    ViewData["Title"] = "Manager Dashboard";
+    var currentFilter = ViewBag.CurrentFilter as string;
+    var statuses = Enum.GetValues(typeof(OrderStatus)).Cast<OrderStatus>().ToList();
+}
+
+<div class="container pt-28 pb-12">
+
+    <!-- Header -->
+    <div class="flex items-center justify-between mb-8">
+        <div>
+            <h1 class="text-4xl font-display font-bold tracking-tight">Order Dashboard</h1>
+            <p class="text-muted-foreground mt-1">Monitor and manage all customer orders in real-time.</p>
+        </div>
+        <a href="/Manager/Inventory" class="inline-flex items-center justify-center rounded-md text-sm font-medium border border-input bg-background hover:bg-accent hover:text-accent-foreground h-10 px-4 gap-2 transition-colors">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+            Inventory
+            @if ((int)ViewBag.LowStockCount > 0)
+            {
+                <span class="bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center font-bold">@ViewBag.LowStockCount</span>
+            }
+        </a>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded-xl mb-6 flex items-center gap-2" role="alert">
+            <span>@TempData["SuccessMessage"]</span>
+        </div>
+    }
+
+    <!-- Stats Cards -->
+    <div style="display:grid; grid-template-columns:repeat(5,1fr); gap:1rem; margin-bottom:2rem;">
+        <div class="bg-card border rounded-xl p-5 shadow-sm text-center">
+            <p class="text-xs text-muted-foreground uppercase tracking-wide mb-1">Today's Revenue</p>
+            <p class="text-2xl font-bold text-primary font-display">৳@(((decimal)ViewBag.TodayRevenue).ToString("F2"))</p>
+        </div>
+        <div class="bg-card border rounded-xl p-5 shadow-sm text-center">
+            <p class="text-xs text-muted-foreground uppercase tracking-wide mb-1">All Orders</p>
+            <p class="text-2xl font-bold font-display">@ViewBag.TotalOrders</p>
+        </div>
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-5 shadow-sm text-center">
+            <p class="text-xs text-amber-600 uppercase tracking-wide mb-1">Pending</p>
+            <p class="text-2xl font-bold text-amber-700 font-display">@ViewBag.PendingOrders</p>
+        </div>
+        <div class="bg-blue-50 border border-blue-200 rounded-xl p-5 shadow-sm text-center">
+            <p class="text-xs text-blue-600 uppercase tracking-wide mb-1">Preparing</p>
+            <p class="text-2xl font-bold text-blue-700 font-display">@ViewBag.PreparingOrders</p>
+        </div>
+        <div class="bg-green-50 border border-green-200 rounded-xl p-5 shadow-sm text-center">
+            <p class="text-xs text-green-600 uppercase tracking-wide mb-1">Ready</p>
+            <p class="text-2xl font-bold text-green-700 font-display">@ViewBag.ReadyOrders</p>
+        </div>
+    </div>
+
+    <!-- Status Filter Tabs -->
+    <div class="flex flex-wrap gap-2 mb-6">
+        <a href="/Manager/Dashboard" class="inline-flex items-center justify-center rounded-full text-sm font-medium h-9 px-4 transition-colors @(currentFilter == null ? "bg-primary text-primary-foreground" : "border border-input bg-background hover:bg-accent")">
+            All Orders
+        </a>
+        @foreach (var s in statuses)
+        {
+            <a href="/Manager/Dashboard?filter=@s" class="inline-flex items-center justify-center rounded-full text-sm font-medium h-9 px-4 transition-colors @(currentFilter == s.ToString() ? "bg-primary text-primary-foreground" : "border border-input bg-background hover:bg-accent")">
+                @s
+            </a>
+        }
+    </div>
+
+    <!-- Orders List -->
+    @if (!Model.Any())
+    {
+        <div class="text-center py-20 bg-card border rounded-xl">
+            <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="text-muted-foreground/40 mx-auto mb-4">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+            </svg>
+            <p class="text-muted-foreground text-lg">No orders found@(currentFilter != null ? $" with status: {currentFilter}" : "").</p>
+        </div>
+    }
+    else
+    {
+        <div class="space-y-3">
+            @foreach (var order in Model)
+            {
+                var statusColor = order.Status switch {
+                    OrderStatus.Pending    => "bg-amber-100 text-amber-700 border-amber-200",
+                    OrderStatus.Preparing  => "bg-blue-100 text-blue-700 border-blue-200",
+                    OrderStatus.Ready      => "bg-green-100 text-green-700 border-green-200",
+                    OrderStatus.Completed  => "bg-gray-100 text-gray-600 border-gray-200",
+                    OrderStatus.Cancelled  => "bg-red-100 text-red-700 border-red-200",
+                    _                      => "bg-muted text-muted-foreground border-border"
+                };
+
+                <div class="bg-card border rounded-xl shadow-sm overflow-hidden hover:shadow-md transition-shadow">
+                    <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 p-5">
+                        <!-- Order Info -->
+                        <div class="flex items-start gap-4 flex-1">
+                            <div class="text-center min-w-[56px]">
+                                <p class="text-xs text-muted-foreground">Order</p>
+                                <p class="font-bold text-lg text-primary">#@order.Id</p>
+                            </div>
+                            <div class="flex-1">
+                                <div class="flex items-center gap-2 mb-1 flex-wrap">
+                                    <span class="font-semibold text-foreground">@order.User?.Username</span>
+                                    <span class="inline-flex items-center border text-xs font-semibold px-2.5 py-0.5 rounded-full @statusColor">@order.Status</span>
+                                </div>
+                                <p class="text-xs text-muted-foreground mb-2">@order.OrderDate.ToLocalTime().ToString("MMM dd, yyyy· h:mm tt")</p>
+                                <div class="flex flex-wrap gap-1.5">
+                                    @foreach (var d in order.OrderDetails)
+                                    {
+                                        <span class="bg-muted text-muted-foreground text-xs px-2 py-0.5 rounded-full">
+                                            <span class="font-semibold text-foreground">@d.Quantity×</span> @d.Product?.Name
+                                        </span>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Total + Actions -->
+                        <div class="flex items-center gap-3 flex-shrink-0">
+                            <span class="font-bold text-xl text-primary">৳@order.TotalAmount.ToString("F2")</span>
+
+                            <a href="/Manager/OrderDetail/@order.Id" class="inline-flex items-center justify-center rounded-md text-sm font-medium border border-input bg-background hover:bg-accent h-9 px-3 gap-1.5 transition-colors">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                                View
+                            </a>
+
+                            <form asp-action="UpdateOrderStatus" asp-controller="Manager" method="post" class="flex gap-1.5">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="orderId" value="@order.Id" />
+                                <select name="newStatus" class="h-9 rounded-md border border-input bg-background px-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring">
+                                    @foreach (var s in statuses)
+                                    {
+                                        if (s == order.Status)
+                                        { <option value="@s" selected>@s</option> }
+                                        else
+                                        { <option value="@s">@s</option> }
+                                    }
+                                </select>
+                                <button type="submit" class="inline-flex items-center justify-center rounded-md text-sm font-medium bg-primary text-primary-foreground hover:bg-primary/90 h-9 px-3 transition-colors">
+                                    Update
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

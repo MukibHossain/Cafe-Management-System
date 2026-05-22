@@ -1,0 +1,107 @@
+@model DailyCup.Models.Order
+@using DailyCup.Models
+
+@{
+    ViewData["Title"] = $"Tracking Order #{Model.Id}";
+    var steps = new[] { OrderStatus.Pending, OrderStatus.Preparing, OrderStatus.Ready, OrderStatus.Completed };
+    var currentIdx = Array.IndexOf(steps, Model.Status);
+    if (Model.Status == OrderStatus.Cancelled) currentIdx = -1;
+}
+
+<div class="container pt-28 pb-12 max-w-2xl mx-auto">
+
+    <div class="flex items-center gap-4 mb-8">
+        <a href="/Customer/MyOrders" class="text-muted-foreground hover:text-foreground transition-colors">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"></path></svg>
+        </a>
+        <div>
+            <h1 class="text-3xl font-display font-bold tracking-tight">Order #@Model.Id</h1>
+            <p class="text-sm text-muted-foreground">@Model.OrderDate.ToLocalTime().ToString("MMM dd, yyyy· h:mm tt")</p>
+        </div>
+    </div>
+
+    @if (Model.Status == OrderStatus.Cancelled)
+    {
+        <div class="bg-red-50 border border-red-200 rounded-xl p-6 text-center mb-6">
+            <p class="text-red-700 font-semibold text-lg">This order was cancelled.</p>
+        </div>
+    }
+    else
+    {
+        <!-- Progress Bar -->
+        <div class="bg-card border rounded-xl p-6 shadow-sm mb-6">
+            <h3 class="font-semibold text-sm text-muted-foreground uppercase tracking-wide mb-6">Order Status</h3>
+            <div style="display:flex; align-items:flex-start; position:relative; margin-bottom: 1rem;">
+                <!-- Connecting Line -->
+                <div style="position:absolute; top:18px; left:18px; right:18px; height:2px; background:#e5e7eb; z-index:0;"></div>
+                @for (int i = 0; i < steps.Length; i++)
+                {
+                    bool done = i <= currentIdx;
+                    bool active = i == currentIdx;
+                    <div style="flex:1; display:flex; flex-direction:column; align-items:center; position:relative; z-index:1;">
+                        <div style="width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:0.875rem; font-weight:600; border:2px solid @(done ? "#7c3d1a" : "#e5e7eb"); background:@(done ? "#7c3d1a" : "#fff"); color:@(done ? "#fff" : "#9ca3af"); margin-bottom:8px; @(active ? "box-shadow: 0 0 0 3px rgba(124,61,26,0.2);" : "")">
+                            @if (done && !active)
+                            {
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                            }
+                            else
+                            {
+                                @(i + 1)
+                            }
+                        </div>
+                        <span style="font-size:0.75rem; font-weight:@(active ? "600" : "400"); color:@(done ? "#7c3d1a" : "#9ca3af"); text-align:center;">@steps[i]</span>
+                    </div>
+                }
+            </div>
+
+            <!-- Status Message -->
+            <div class="mt-4 text-center">
+                @switch (Model.Status)
+                {
+                    case OrderStatus.Pending:
+                        <p class="text-amber-700 font-medium">🕒 Your order has been received and is waiting to be confirmed.</p>
+                        break;
+                    case OrderStatus.Preparing:
+                        <p class="text-blue-700 font-medium">👨‍🍳 Our baristas are preparing your order right now!</p>
+                        break;
+                    case OrderStatus.Ready:
+                        <p class="text-green-700 font-medium">✅ Your order is ready for pickup! Come grab it.</p>
+                        break;
+                    case OrderStatus.Completed:
+                        <p class="text-gray-600 font-medium">🎉 Order completed. Enjoy your drinks!</p>
+                        break;
+                }
+            </div>
+        </div>
+    }
+
+    <!-- Order Items -->
+    <div class="bg-card border rounded-xl shadow-sm overflow-hidden">
+        <div class="px-6 py-4 border-b border-border bg-muted/30">
+            <h3 class="font-semibold text-sm text-muted-foreground uppercase tracking-wide">Items (@Model.OrderDetails.Sum(d => d.Quantity))</h3>
+        </div>
+        <div class="divide-y divide-border">
+            @foreach (var detail in Model.OrderDetails)
+            {
+                <div class="flex items-center justify-between px-6 py-4">
+                    <div class="flex items-center gap-3">
+                        <span class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-sm font-bold text-primary">@detail.Quantity</span>
+                        <span class="font-medium">@(detail.Product?.Name ?? "Item")</span>
+                    </div>
+                    <span class="font-semibold">৳@((detail.Quantity * detail.UnitPrice).ToString("F2"))</span>
+                </div>
+            }
+        </div>
+        <div class="flex justify-between px-6 py-4 border-t border-border bg-muted/30 font-bold text-lg">
+            <span>Total</span>
+            <span class="text-primary">৳@Model.TotalAmount.ToString("F2")</span>
+        </div>
+    </div>
+
+    <!-- Auto-refresh for active orders -->
+    @if (Model.Status == OrderStatus.Pending || Model.Status == OrderStatus.Preparing)
+    {
+        <p class="text-center text-xs text-muted-foreground mt-6">Page auto-refreshes every 30 seconds to show the latest status.</p>
+        <script>setTimeout(() => location.reload(), 30000);</script>
+    }
+</div>

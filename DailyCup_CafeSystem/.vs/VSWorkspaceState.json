@@ -1,0 +1,14 @@
+{
+  "ExpandedNodes": [
+    "",
+    "\\DailyCup",
+    "\\DailyCup\\Controllers",
+    "\\DailyCup\\Models",
+    "\\DailyCup\\Properties",
+    "\\DailyCup\\Views",
+    "\\DailyCup\\Views\\Home",
+    "\\DailyCup\\wwwroot"
+  ],
+  "SelectedNode": "\\DailyCup\\Models\\Product.cs",
+  "PreviewInSolutionExplorer": false
+}

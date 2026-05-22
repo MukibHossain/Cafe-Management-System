@@ -1,0 +1,123 @@
+@{
+    ViewData["Title"] = "Home Page";
+}
+
+<!-- Hero Section -->
+<section
+    style="position:relative; height:calc(100vh - 4rem); min-height:500px; display:flex; align-items:center; justify-content:center; overflow:hidden; margin-top:-5rem;">
+    <!-- Background image — z=0 -->
+    <img src="/images/hero-cafe.jpg" alt="Daily Cup cafe ambiance"
+        style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:0;" />
+    <!-- Dark overlay — z=1 -->
+    <div style="position:absolute; inset:0; background:rgba(45,27,16,0.70); z-index:1;"></div>
+
+    <!-- Content — z=2, centered, with a bit of top shift to feel balanced -->
+    <div
+        style="position:relative; z-index:2; text-align:center; padding:0 1rem; max-width:700px; width:100%; margin-top:-2rem;">
+        <p
+            style="color:#f5e6d3; letter-spacing:0.3em; text-transform:uppercase; font-size:0.875rem; margin-bottom:1rem;">
+            Welcome to
+        </p>
+        <h1
+            style="font-family:inherit; font-weight:700; color:#ffffff; margin-bottom:1.5rem; font-size:clamp(2.5rem,7vw,4.5rem); line-height:1.05; text-shadow:0 2px 8px rgba(0,0,0,0.5);">
+            Daily Cup
+        </h1>
+        <p style="color:rgba(245,230,211,0.9); font-size:1.125rem; max-width:36rem; margin:0 auto 2.5rem;">
+            Crafted drinks, artisan snacks &amp; seasonal favorites &mdash; brewed with care, served with warmth.
+        </p>
+        <div style="display:flex; gap:1.5rem; justify-content:center; flex-wrap:wrap;">
+            <a href="/Customer"
+                style="display:inline-flex; align-items:center; justify-content:center; border-radius:0.5rem; font-size:1rem; font-weight:600; height:3.25rem; padding:0 2.5rem; background-color:rgba(255, 255, 255, 0.1); border:2px solid rgba(255, 255, 255, 0.8); color:#ffffff; text-decoration:none; backdrop-filter:blur(8px); transition:all 0.3s ease; text-transform:uppercase; letter-spacing:0.05em;"
+                onmouseover="this.style.backgroundColor='rgba(255, 255, 255, 0.2)'; this.style.transform='translateY(-2px)';"
+                onmouseout="this.style.backgroundColor='rgba(255, 255, 255, 0.1)'; this.style.transform='translateY(0)';">
+                Explore Menu
+            </a>
+            <a href="#visit"
+                style="display:inline-flex; align-items:center; justify-content:center; border-radius:0.5rem; font-size:1rem; font-weight:600; height:3.25rem; padding:0 2.5rem; background-color:rgba(255, 255, 255, 0.1); border:2px solid rgba(255, 255, 255, 0.8); color:#ffffff; text-decoration:none; backdrop-filter:blur(8px); transition:all 0.3s ease; text-transform:uppercase; letter-spacing:0.05em;"
+                onmouseover="this.style.backgroundColor='rgba(255, 255, 255, 0.2)'; this.style.transform='translateY(-2px)';"
+                onmouseout="this.style.backgroundColor='rgba(255, 255, 255, 0.1)'; this.style.transform='translateY(0)';">
+                Visit Us
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- About Section -->
+<section id="about" class="py-24 bg-card text-card-foreground">
+    <div class="container">
+        <div class="text-center mb-16">
+            <p class="text-accent tracking-[0.2em] uppercase text-sm mb-2 font-body">
+                Our Story
+            </p>
+            <h2 class="font-display text-4xl md:text-5xl font-semibold text-foreground">
+                Why Daily Cup?
+            </h2>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-10 max-w-4xl mx-auto">
+            <div class="text-center">
+                <div class="w-14 h-14 mx-auto mb-4 rounded-full bg-accent/10 flex items-center justify-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                        class="h-6 w-6 text-accent">
+                        <path
+                            d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z">
+                        </path>
+                    </svg>
+                </div>
+                <h3 class="font-display text-lg font-semibold text-foreground mb-2">Made With Love</h3>
+                <p class="text-muted-foreground text-sm font-body">Every cup is crafted by passionate baristas who care
+                    about quality.</p>
+            </div>
+
+            <div class="text-center">
+                <div class="w-14 h-14 mx-auto mb-4 rounded-full bg-accent/10 flex items-center justify-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                        class="h-6 w-6 text-accent">
+                        <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z">
+                        </path>
+                        <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path>
+                    </svg>
+                </div>
+                <h3 class="font-display text-lg font-semibold text-foreground mb-2">Sustainably Sourced</h3>
+                <p class="text-muted-foreground text-sm font-body">We partner with ethical farms to bring you the finest
+                    beans.</p>
+            </div>
+
+            <div class="text-center">
+                <div class="w-14 h-14 mx-auto mb-4 rounded-full bg-accent/10 flex items-center justify-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                        class="h-6 w-6 text-accent">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <polyline points="12 6 12 12 16 14"></polyline>
+                    </svg>
+                </div>
+                <h3 class="font-display text-lg font-semibold text-foreground mb-2">Fresh Daily</h3>
+                <p class="text-muted-foreground text-sm font-body">Snacks and pastries baked in-house every single
+                    morning.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Visit Us Section -->
+<section id="visit" class="py-24 bg-muted/50 border-t border-border">
+    <div class="container text-center">
+        <h2 class="font-display text-4xl font-semibold mb-6">Come Say Hi!</h2>
+        <p class="text-muted-foreground mb-8 text-lg">We are Located Heart of The City.</p>
+        <div class="inline-block text-left bg-card border p-8 rounded-xl shadow-sm">
+            <h4 class="font-semibold text-lg mb-2 text-foreground">Daily Cup Cafe</h4>
+            <p class="text-muted-foreground text-sm mb-4">
+                Plot-27, Road-6\A, Sector-5<br />
+                Uttara, Dhaka, Bangladesh
+            </p>
+            <div class="text-sm border-t pt-4 mt-4">
+                <div class="flex justify-between gap-8 mb-2"><span class="font-medium">Friday -
+                        Thursday</span><span>11:00 AM - 11:00 PM</span></div>
+
+            </div>
+        </div>
+    </div>
+</section>

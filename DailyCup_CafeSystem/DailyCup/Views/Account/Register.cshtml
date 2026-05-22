@@ -1,0 +1,190 @@
+@model DailyCup.Models.RegisterViewModel
+
+@{
+    ViewData["Title"] = "Register";
+}
+
+<style>
+    /* Scoped layout wrapper to replace the body flex properties */
+    .page-wrapper {
+        display: flex;
+        min-height: calc(100vh - 8rem);
+        align-items: center;
+        justify-content: center;
+        background-color: #f5f0eb;
+    }
+    
+    /* Make sure the body has the right background color */
+    body {
+        background-color: #f5f0eb !important;
+    }
+
+    .login-container {
+        display: flex;
+        width: 850px;
+        min-height: 550px;
+        background: #ffffff;
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+        margin: 2rem auto;
+    }
+
+    /* Left Side Image */
+    .login-image {
+        flex: 1;
+        background-image: url('https://images.unsplash.com/photo-1554118811-1e0d58224f24?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80');
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        position: relative;
+    }
+
+    .login-image::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.3);
+    }
+
+    /* Right Side Form */
+    .login-form-container {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 50px;
+    }
+
+    .login-form-container h2 {
+        color: #5a3825;
+        font-size: 2rem;
+        margin-bottom: 10px;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .login-form-container p {
+        color: #7b6d65;
+        margin-bottom: 30px;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .input-group {
+        margin-bottom: 20px;
+        text-align: left;
+    }
+
+    .input-group label {
+        display: block;
+        margin-bottom: 8px;
+        color: #5a3825;
+        font-weight: 500;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .input-group input {
+        width: 100%;
+        padding: 12px 15px;
+        border: 1px solid #d2c8c2;
+        border-radius: 8px;
+        outline: none;
+        font-size: 1rem;
+        transition: border 0.3s;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .input-group input:focus {
+        border-color: #8b5a2b;
+    }
+
+    .login-btn {
+        width: 100%;
+        padding: 14px;
+        background-color: #6f4e37;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.3s;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        margin-top: 10px;
+    }
+
+    .login-btn:hover {
+        background-color: #5a3825;
+    }
+
+    .register-link {
+        text-align: center;
+        margin-top: 20px;
+        font-size: 0.9rem;
+        color: #7b6d65;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .register-link a {
+        color: #8b5a2b;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    /* Responsive */
+    @@media (max-width: 900px) {
+        .login-container {
+            width: 90%;
+            margin: 20px auto;
+            height: auto;
+        }
+        .login-image {
+            display: none;
+        }
+    }
+</style>
+
+<div class="page-wrapper">
+    <div class="login-container">
+        <!-- Coffee Image Section -->
+        <div class="login-image"></div>
+
+        <!-- Login Form Section -->
+        <div class="login-form-container">
+            <h2>Create Account</h2>
+            <p>Join us and start enjoying your daily cup today.</p>
+            
+            <form asp-action="Register" method="post">
+                <div asp-validation-summary="ModelOnly" style="color: red; font-size: 0.9rem; margin-bottom: 15px;"></div>
+
+                <div class="input-group">
+                    <label asp-for="Username">Username</label>
+                    <input asp-for="Username" placeholder="Choose a username" required>
+                    <span asp-validation-for="Username" style="color: red; font-size: 0.8rem;"></span>
+                </div>
+                
+                <div class="input-group">
+                    <label asp-for="Password">Password</label>
+                    <input asp-for="Password" type="password" placeholder="Create a password" required>
+                    <span asp-validation-for="Password" style="color: red; font-size: 0.8rem;"></span>
+                </div>
+
+                <div class="input-group">
+                    <label asp-for="ConfirmPassword">Confirm Password</label>
+                    <input asp-for="ConfirmPassword" type="password" placeholder="Confirm your password" required>
+                    <span asp-validation-for="ConfirmPassword" style="color: red; font-size: 0.8rem;"></span>
+                </div>
+                
+                <button type="submit" class="login-btn">Sign Up</button>
+            </form>
+            
+            <p class="register-link">Already have an account? <a href="/Account/Login">Log in</a></p>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

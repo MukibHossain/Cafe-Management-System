@@ -1,0 +1,49 @@
+@{
+    ViewData["Title"] = "Add Staff Member";
+}
+
+<div class="container pt-28 pb-12 max-w-lg mx-auto">
+
+    <div class="flex items-center gap-4 mb-8">
+        <a href="/Admin/Staff" class="text-muted-foreground hover:text-foreground transition-colors">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"></path></svg>
+        </a>
+        <h1 class="text-3xl font-display font-bold tracking-tight">Add Staff Member</h1>
+    </div>
+
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="bg-red-50 border border-red-200 rounded-xl p-4 mb-6 text-red-700 text-sm">
+            @foreach (var err in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+            {
+                <p>@err.ErrorMessage</p>
+            }
+        </div>
+    }
+
+    <div class="bg-card border rounded-xl p-8 shadow-sm">
+        <form method="post" asp-action="CreateStaff" asp-controller="Admin" class="space-y-5">
+            @Html.AntiForgeryToken()
+            <div>
+                <label class="block text-sm font-medium text-foreground mb-2">Username</label>
+                <input type="text" name="username" placeholder="Enter username" required
+                       class="w-full h-11 rounded-md border border-input bg-background px-3 text-sm focus:outline-none focus:ring-2 focus:ring-ring" />
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-foreground mb-2">Password</label>
+                <input type="password" name="password" placeholder="Enter password" required
+                       class="w-full h-11 rounded-md border border-input bg-background px-3 text-sm focus:outline-none focus:ring-2 focus:ring-ring" />
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-foreground mb-2">Role</label>
+                <select name="role" class="w-full h-11 rounded-md border border-input bg-background px-3 text-sm focus:outline-none focus:ring-2 focus:ring-ring">
+                    <option value="Manager">Manager</option>
+                    <option value="Admin">Admin</option>
+                </select>
+            </div>
+            <button type="submit" class="w-full inline-flex items-center justify-center rounded-md font-medium bg-primary text-primary-foreground hover:bg-primary/90 h-11 px-4 transition-colors">
+                Create Account
+            </button>
+        </form>
+    </div>
+</div>

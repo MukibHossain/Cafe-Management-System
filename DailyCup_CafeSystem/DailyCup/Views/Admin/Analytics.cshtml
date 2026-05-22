@@ -1,0 +1,183 @@
+﻿@using System.Text.Json
+@{
+    ViewData["Title"] = "Analytics Dashboard";
+
+    // Serialize via typed string to avoid dynamic dispatch with ViewBag
+    static List<JsonElement> DeserList(object? obj)
+    {
+        string json = JsonSerializer.Serialize(obj);
+        return JsonSerializer.Deserialize<List<JsonElement>>(json) ?? new List<JsonElement>();
+    }
+    var dailyRevenue = DeserList(ViewBag.DailyRevenue);
+    var topProducts = DeserList(ViewBag.TopProducts);
+    var ordersByStatus = DeserList(ViewBag.OrdersByStatus);
+    var peakHours = DeserList(ViewBag.PeakHours);
+    var categorySales = DeserList(ViewBag.CategorySales);
+}
+
+<div class="container pt-28 pb-12">
+
+    <!-- Header -->
+    <div class="flex items-center justify-between mb-8">
+        <div>
+            <h1 class="text-4xl font-display font-bold tracking-tight">Analytics</h1>
+            <p class="text-muted-foreground mt-1">Sales insights, top performers, and order trends.</p>
+        </div>
+        <a href="/Admin"
+            class="inline-flex items-center justify-center rounded-md text-sm font-medium border border-input bg-background hover:bg-accent h-10 px-4 gap-2 transition-colors">
+            Dashboard
+        </a>
+    </div>
+
+    <!-- Quick Stats -->
+    <div style="display:grid; grid-template-columns:repeat(2,1fr); gap:1rem; margin-bottom:2rem;">
+        <div class="bg-card border rounded-xl p-5 shadow-sm text-center">
+            <p class="text-xs text-muted-foreground uppercase tracking-wide mb-1">Total Revenue (7 days)</p>
+            <p class="text-3xl font-bold text-primary font-display">৳@(((decimal)ViewBag.TotalRevenue).ToString("F2"))
+            </p>
+        </div>
+        <div class="bg-card border rounded-xl p-5 shadow-sm text-center">
+            <p class="text-xs text-muted-foreground uppercase tracking-wide mb-1">Total Orders</p>
+            <p class="text-3xl font-bold font-display">@ViewBag.TotalOrders</p>
+        </div>
+    </div>
+
+    <!-- Charts Grid -->
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:1.5rem; margin-bottom:1.5rem;">
+
+        <!-- Daily Revenue Chart -->
+        <div class="bg-card border rounded-xl p-6 shadow-sm">
+            <h3 class="font-semibold text-lg mb-4">Daily Revenue (Last 7 Days)</h3>
+            <canvas id="revenueChart" height="220"></canvas>
+        </div>
+
+        <!-- Top Products -->
+        <div class="bg-card border rounded-xl p-6 shadow-sm">
+            <h3 class="font-semibold text-lg mb-4">Top Selling Items</h3>
+            <canvas id="productsChart" height="220"></canvas>
+        </div>
+
+        <!-- Orders by Status -->
+        <div class="bg-card border rounded-xl p-6 shadow-sm">
+            <h3 class="font-semibold text-lg mb-4">Orders by Status</h3>
+            <div style="display:flex; align-items:center; gap:2rem;">
+                <canvas id="statusChart" width="180" height="180" style="flex-shrink:0;"></canvas>
+                <div id="statusLegend" style="font-size:0.875rem;"></div>
+            </div>
+        </div>
+
+        <!-- Peak Hours -->
+        <div class="bg-card border rounded-xl p-6 shadow-sm">
+            <h3 class="font-semibold text-lg mb-4">Peak Ordering Hours</h3>
+            <canvas id="peakChart" height="180"></canvas>
+        </div>
+
+    </div>
+
+    <!-- Category Sales -->
+    @if (categorySales != null && categorySales.Count > 0)
+    {
+        <div class="bg-card border rounded-xl p-6 shadow-sm">
+            <h3 class="font-semibold text-lg mb-4">Sales by Category</h3>
+            <div class="space-y-3">
+                @{
+                    var maxQty = categorySales.Max(c => c.GetProperty("qty").GetInt32());
+                }
+                @foreach (var cat in categorySales)
+                {
+                    var qty = cat.GetProperty("qty").GetInt32();
+                    var pct = maxQty > 0 ? (qty * 100 / maxQty) : 0;
+                    <div class="flex items-center gap-4">
+                        <span class="text-sm font-medium w-28 text-foreground">@cat.GetProperty("category").GetString()</span>
+                        <div class="flex-1 bg-muted rounded-full h-3 overflow-hidden">
+                            <div class="h-3 rounded-full bg-primary transition-all" style="width: @pct%"></div>
+                        </div>
+                        <span class="text-sm text-muted-foreground w-12 text-right">@qty sold</span>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+    const accent = '#7c3d1a';
+    const muted = '#9ca3af';
+
+    // Daily Revenue Chart
+    const revData = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(ViewBag.DailyRevenue));
+    new Chart(document.getElementById('revenueChart'), {
+        type: 'bar',
+        data: {
+            labels: revData.map(d => d.date),
+            datasets: [{
+                label: 'Revenue (৳)',
+                data: revData.map(d => d.revenue),
+                backgroundColor: 'rgba(124,61,26,0.7)',
+                borderColor: accent,
+                borderWidth: 1.5,
+                borderRadius: 6
+            }]
+        },
+        options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)' } }, x: { grid: { display: false } } }, responsive: true, maintainAspectRatio: true }
+    });
+
+    // Top Products Chart
+    const prodData = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(ViewBag.TopProducts));
+    new Chart(document.getElementById('productsChart'), {
+        type: 'bar',
+        data: {
+            labels: prodData.map(p => p.name),
+            datasets: [{
+                label: 'Units Sold',
+                data: prodData.map(p => p.qty),
+                backgroundColor: ['rgba(124,61,26,0.8)', 'rgba(180,90,40,0.7)', 'rgba(220,140,80,0.7)', 'rgba(240,180,120,0.7)', 'rgba(250,210,160,0.7)'],
+                borderRadius: 6
+            }]
+        },
+        options: { indexAxis: 'y', plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)' } }, y: { grid: { display: false } } }, responsive: true, maintainAspectRatio: true }
+    });
+
+    // Orders by Status Doughnut
+    const statusData = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(ViewBag.OrdersByStatus));
+    const statusColors = ['#f59e0b', '#3b82f6', '#22c55e', '#6b7280', '#ef4444'];
+    new Chart(document.getElementById('statusChart'), {
+        type: 'doughnut',
+        data: {
+            labels: statusData.map(s => s.status),
+            datasets: [{ data: statusData.map(s => s.count), backgroundColor: statusColors, borderWidth: 2, borderColor: '#fff' }]
+        },
+        options: { plugins: { legend: { display: false } }, cutout: '65%', responsive: false }
+    });
+    // Custom legend
+    const legend = document.getElementById('statusLegend');
+    statusData.forEach((s, i) => {
+        legend.innerHTML += `<div style="display:flex;align-items:center;gap:6px;margin-bottom:6px;">
+            <span style="width:12px;height:12px;border-radius:50%;background:${statusColors[i]};flex-shrink:0;"></span>
+            <span>${s.status}: <strong>${s.count}</strong></span></div>`;
+    });
+
+    // Peak Hours Chart
+    const peakData = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(ViewBag.PeakHours));
+    const hourLabels = Array.from({ length: 24 }, (_, i) => i === 0 ? '12am' : i < 12 ? `${i}am` : i === 12 ? '12pm' : `${i - 12}pm`);
+    const hourCounts = new Array(24).fill(0);
+    peakData.forEach(h => { hourCounts[h.hour] = h.count; });
+    new Chart(document.getElementById('peakChart'), {
+        type: 'line',
+        data: {
+            labels: hourLabels,
+            datasets: [{
+                label: 'Orders',
+                data: hourCounts,
+                borderColor: accent,
+                backgroundColor: 'rgba(124,61,26,0.1)',
+                fill: true,
+                tension: 0.4,
+                pointBackgroundColor: accent,
+                pointRadius: 3
+            }]
+        },
+        options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 }, grid: { color: 'rgba(0,0,0,0.05)' } }, x: { grid: { display: false }, ticks: { maxTicksLimit: 12 } } }, responsive: true, maintainAspectRatio: true }
+    });
+</script>

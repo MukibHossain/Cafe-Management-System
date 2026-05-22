@@ -1,0 +1,184 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="author" content="Mst Sadia Akter" />
+    <title>@ViewData["Title"] - Daily Cup</title>
+    
+    <!-- Use local Bootstrap to provide baseline styling if Tailwind asset fails -->
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="min-h-screen bg-background text-foreground antialiased selection:bg-accent/20 selection:text-accent font-body">
+    
+    <!-- Navbar -->
+    <nav class="fixed top-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-md border-b border-border">
+      <div class="container flex items-center justify-between h-16">
+        <a href="/" class="flex items-center gap-2">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-6 w-6 text-accent">
+            <path d="M17 8h1a4 4 0 1 1 0 8h-1"></path>
+            <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"></path>
+            <line x1="6" y1="2" x2="6" y2="4"></line>
+            <line x1="10" y1="2" x2="10" y2="4"></line>
+            <line x1="14" y1="2" x2="14" y2="4"></line>
+          </svg>
+          <span class="font-display text-xl font-semibold text-foreground">Daily Cup</span>
+        </a>
+
+        <!-- Desktop nav -->
+        <div class="hidden md:flex items-center gap-6">
+            <a href="/Customer" class="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">Menu</a>
+            <a href="/#about" class="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">About</a>
+            <a href="/#visit" class="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">Visit Us</a>
+
+            @if (User.Identity != null && User.Identity.IsAuthenticated)
+            {
+                if (User.IsInRole("Admin"))
+                {
+                    <a href="/Admin/Index" class="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">Dashboard</a>
+                    <a href="/Admin/Analytics" class="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">Analytics</a>
+                    <a href="/Admin/Staff" class="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">Staff</a>
+                }
+                else if (User.IsInRole("Manager"))
+                {
+                    <a href="/Manager/Dashboard" class="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">Dashboard</a>
+                    <a href="/Manager/Inventory" class="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">Inventory</a>
+                }
+                else if (User.IsInRole("Customer"))
+                {
+                    <a href="/Customer/MyOrders" class="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">My Orders</a>
+                    <a href="/Customer/Profile" class="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">Profile</a>
+                }
+                <span class="text-sm text-muted-foreground">Hi, <strong>@User.Identity.Name</strong></span>
+                <form asp-controller="Account" asp-action="Logout" method="post">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors border border-input bg-background hover:bg-accent hover:text-accent-foreground h-9 px-3">
+                        Logout
+                    </button>
+                </form>
+            }
+            else
+            {
+                <a href="/Account/Login" class="inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors bg-primary text-primary-foreground hover:bg-primary/90 h-9 px-3 gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4">
+                        <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                    Sign In
+                </a>
+            }
+        </div>
+
+        <!-- Mobile toggle -->
+        <button class="md:hidden text-foreground" id="mobile-menu-toggle">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-6 w-6">
+            <line x1="4" x2="20" y1="12" y2="12"></line>
+            <line x1="4" x2="20" y1="6" y2="6"></line>
+            <line x1="4" x2="20" y1="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Mobile menu -->
+      <div id="mobile-menu" class="hidden md:hidden overflow-hidden bg-background border-b border-border">
+        <div class="container py-4 flex flex-col gap-4">
+            <a href="/Customer" class="text-sm font-medium text-muted-foreground hover:text-foreground">Menu</a>
+            <a href="/#about" class="text-sm font-medium text-muted-foreground hover:text-foreground">About</a>
+            <a href="/#visit" class="text-sm font-medium text-muted-foreground hover:text-foreground">Visit Us</a>
+
+            @if (User.Identity != null && User.Identity.IsAuthenticated)
+            {
+                if (User.IsInRole("Admin"))
+                {
+                    <a href="/Admin/Index" class="text-sm font-medium text-muted-foreground hover:text-foreground">Dashboard</a>
+                }
+                else if (User.IsInRole("Manager"))
+                {
+                    <a href="/Manager/Dashboard" class="text-sm font-medium text-muted-foreground hover:text-foreground">Dashboard</a>
+                }
+                <form asp-controller="Account" asp-action="Logout" method="post">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="text-sm font-medium text-destructive hover:underline text-left">Logout (@User.Identity.Name)</button>
+                </form>
+            }
+            else
+            {
+                <a href="/Account/Login" class="inline-flex items-center justify-center rounded-md text-sm font-medium bg-primary text-primary-foreground hover:bg-primary/90 h-9 px-3 w-fit">Sign In</a>
+            }
+        </div>
+      </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main role="main" class="pb-3" style="margin-top: 5rem;">
+        @RenderBody()
+    </main>
+
+    <!-- Footer -->
+    <footer class="py-10 bg-primary text-primary-foreground mt-auto">
+      <div class="container">
+        <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+          <a href="/" class="flex items-center gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 text-accent">
+              <path d="M17 8h1a4 4 0 1 1 0 8h-1"></path>
+              <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"></path>
+              <line x1="6" y1="2" x2="6" y2="4"></line>
+              <line x1="10" y1="2" x2="10" y2="4"></line>
+              <line x1="14" y1="2" x2="14" y2="4"></line>
+            </svg>
+            <span class="font-display text-lg font-semibold">Daily Cup</span>
+          </a>
+          <div class="flex gap-6 text-sm font-body text-primary-foreground/70">
+            <a href="/Customer" class="hover:text-primary-foreground transition-colors">Menu</a>
+            @if (User.Identity != null && User.Identity.IsAuthenticated)
+            {
+                if (User.IsInRole("Admin"))
+                {
+                    <a href="/Admin/Index" class="hover:text-primary-foreground transition-colors">Dashboard</a>
+                }
+                else if (User.IsInRole("Manager"))
+                {
+                    <a href="/Manager/Dashboard" class="hover:text-primary-foreground transition-colors">Dashboard</a>
+                }
+                <form asp-controller="Account" asp-action="Logout" method="post" class="inline">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="hover:text-primary-foreground transition-colors bg-transparent border-0 cursor-pointer p-0">Logout</button>
+                </form>
+            }
+            else
+            {
+                <a href="/Account/Login" class="hover:text-primary-foreground transition-colors">Sign In</a>
+                <a href="/Account/Register" class="hover:text-primary-foreground transition-colors">Sign Up</a>
+            }
+          </div>
+        </div>
+        <p class="text-center text-xs text-primary-foreground/40 font-body mt-6">
+          &copy; @DateTime.Now.Year Daily Cup. All rights reserved. Author: Mst Sadia Akter.
+        </p>
+      </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    <!-- Simple JS for Mobile Menu Toggle (guarded) -->
+    <script>
+        var toggle = document.getElementById('mobile-menu-toggle');
+        if (toggle) {
+            toggle.addEventListener('click', function() {
+                var menu = document.getElementById('mobile-menu');
+                if (!menu) return;
+                if (menu.classList.contains('hidden')) {
+                    menu.classList.remove('hidden');
+                } else {
+                    menu.classList.add('hidden');
+                }
+            });
+        }
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

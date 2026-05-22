@@ -1,0 +1,167 @@
+@model IEnumerable<DailyCup.Models.Order>
+@using DailyCup.Models
+
+@{
+    ViewData["Title"] = "My Profile";
+    var user = ViewBag.User as DailyCup.Models.User;
+    var favorites = ViewBag.Favorites as List<DailyCup.Models.FavoriteItem> ?? new List<DailyCup.Models.FavoriteItem>();
+    var allProducts = ViewBag.AllProducts as IEnumerable<DailyCup.Models.Product> ?? Enumerable.Empty<DailyCup.Models.Product>();
+}
+
+<div class="container pt-28 pb-12 max-w-5xl mx-auto">
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded-xl relative mb-6 flex items-center gap-2" role="alert">
+            <span class="block sm:inline">@TempData["SuccessMessage"]</span>
+        </div>
+    }
+
+    <!-- Profile Header -->
+    <div class="bg-card border rounded-xl p-8 shadow-sm mb-6">
+        <div class="flex items-center gap-6">
+            <div class="w-20 h-20 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+                <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="text-primary"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+            </div>
+            <div>
+                <h1 class="text-3xl font-display font-bold tracking-tight">@user?.Username</h1>
+                <p class="text-muted-foreground mt-1">Customer since @user?.CreatedAt.ToLocalTime().ToString("MMMM yyyy")</p>
+            </div>
+        </div>
+
+        <!-- Stats Row -->
+        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:1rem; margin-top:1.5rem; padding-top:1.5rem; border-top:1px solid var(--border);">
+            <div class="text-center">
+                <p class="text-2xl font-bold text-primary font-display">@ViewBag.TotalOrders</p>
+                <p class="text-xs text-muted-foreground uppercase tracking-wide">Total Orders</p>
+            </div>
+            <div class="text-center">
+                <p class="text-2xl font-bold text-primary font-display">৳@(((decimal)ViewBag.TotalSpent).ToString("F2"))</p>
+                <p class="text-xs text-muted-foreground uppercase tracking-wide">Total Spent</p>
+            </div>
+            <div class="text-center">
+                <p class="text-2xl font-bold text-primary font-display">@(Model.Count(o => o.Status == OrderStatus.Completed))</p>
+                <p class="text-xs text-muted-foreground uppercase tracking-wide">Completed Orders</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top Row: Favorite Items + Favorite Setting -->
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:1.5rem; margin-bottom:1.5rem;">
+
+        <!-- Favorite Items (from order history) -->
+        <div class="bg-card border rounded-xl p-6 shadow-sm">
+            <h3 class="font-semibold text-lg mb-4">Most Ordered Items</h3>
+            @if (favorites != null && favorites.Any())
+            {
+                <div class="space-y-3">
+                    @foreach (var fav in favorites)
+                    {
+                        <div class="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
+                            <span class="font-medium text-sm text-foreground">@fav.Name</span>
+                            <span class="text-xs text-muted-foreground bg-background border px-2 py-0.5 rounded-full">@fav.Times× ordered</span>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <p class="text-sm text-muted-foreground">Order more items to build your history!</p>
+            }
+            <div class="mt-6 pt-4 border-t border-border">
+                <a href="/Customer" class="inline-flex w-full items-center justify-center rounded-md text-sm font-medium bg-primary text-primary-foreground hover:bg-primary/90 h-10 px-4 transition-colors">
+                    Browse Menu
+                </a>
+            </div>
+        </div>
+
+        <!-- Favorite Order Setting -->
+        <div class="bg-card border rounded-xl p-6 shadow-sm">
+            <h3 class="font-semibold text-lg mb-1">Favorite Order</h3>
+            <p class="text-sm text-muted-foreground mb-4">Pick your go-to item for quick reordering.</p>
+            @if (user?.FavoriteProductId != null)
+            {
+                var favProduct = allProducts.FirstOrDefault(p => p.Id == user.FavoriteProductId);
+                @if (favProduct != null)
+                {
+                    <div class="flex items-center gap-3 p-3 bg-accent/10 border border-accent/30 rounded-lg mb-4">
+                        <span class="text-xl">•</span>
+                        <div>
+                            <p class="font-semibold text-sm">@favProduct.Name</p>
+                            <p class="text-xs text-muted-foreground">৳@favProduct.Price.ToString("F2")</p>
+                        </div>
+                    </div>
+                }
+            }
+            <form asp-action="SetFavoriteOrder" method="post" class="space-y-3">
+                @Html.AntiForgeryToken()
+                <div>
+                    <label for="favoriteProductId" class="text-sm font-medium leading-none block mb-2">Change favorite:</label>
+                    <select id="favoriteProductId" name="favoriteProductId" class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                        <option value="">-- None --</option>
+                        @foreach (var p in allProducts)
+                        {
+                            if (user?.FavoriteProductId == p.Id)
+                            {
+                                <option value="@p.Id" selected>@p.Name (৳@p.Price.ToString("F2"))</option>
+                            }
+                            else
+                            {
+                                <option value="@p.Id">@p.Name (৳@p.Price.ToString("F2"))</option>
+                            }
+                        }
+                    </select>
+                </div>
+                <button type="submit" class="inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors bg-accent text-accent-foreground hover:bg-accent/90 h-10 px-4 w-full">
+                    Save Favorite
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Recent Orders -->
+    <div class="bg-card border rounded-xl p-6 shadow-sm">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="font-semibold text-lg">Recent Orders</h3>
+            <a href="/Customer/MyOrders" class="text-sm text-primary hover:underline">View all’</a>
+        </div>
+        <div class="space-y-3">
+            @foreach (var order in Model.Take(5))
+            {
+                var statusColor = order.Status switch {
+                    OrderStatus.Pending   => "bg-amber-100 text-amber-700",
+                    OrderStatus.Preparing => "bg-blue-100 text-blue-700",
+                    OrderStatus.Ready     => "bg-green-100 text-green-700",
+                    OrderStatus.Completed => "bg-gray-100 text-gray-600",
+                    OrderStatus.Cancelled => "bg-red-100 text-red-700",
+                    _                     => "bg-muted text-muted-foreground"
+                };
+                <div class="border rounded-xl p-4 flex items-center justify-between gap-3 hover:bg-muted/30 transition-colors">
+                    <div class="flex items-center gap-3">
+                        <p class="font-bold text-primary">#@order.Id</p>
+                        <div>
+                            <p class="text-xs text-muted-foreground">@order.OrderDate.ToLocalTime().ToString("MMM dd, yyyy")</p>
+                            <div class="flex gap-1 mt-1">
+                                @foreach (var d in order.OrderDetails.Take(2))
+                                {
+                                    <span class="text-xs bg-muted px-1.5 py-0.5 rounded-full">@d.Product?.Name</span>
+                                }
+                                @if (order.OrderDetails.Count > 2)
+                                {
+                                    <span class="text-xs text-muted-foreground">+@(order.OrderDetails.Count - 2) more</span>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 flex-shrink-0">
+                        <span class="text-xs font-semibold px-2 py-0.5 rounded-full @statusColor">@order.Status</span>
+                        <span class="font-semibold text-sm">৳@order.TotalAmount.ToString("F2")</span>
+                    </div>
+                </div>
+            }
+            @if (!Model.Any())
+            {
+                <p class="text-muted-foreground text-sm py-4 text-center">No orders yet.</p>
+            }
+        </div>
+    </div>
+</div>

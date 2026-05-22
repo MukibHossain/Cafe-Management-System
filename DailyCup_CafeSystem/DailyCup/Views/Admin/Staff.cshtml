@@ -1,0 +1,106 @@
+@model IEnumerable<DailyCup.Models.User>
+@using DailyCup.Models
+
+@{
+    ViewData["Title"] = "Staff Management";
+}
+
+<div class="container pt-28 pb-12">
+
+    <!-- Header -->
+    <div class="flex items-center justify-between mb-8">
+        <div>
+            <h1 class="text-4xl font-display font-bold tracking-tight">Staff Management</h1>
+            <p class="text-muted-foreground mt-1">Create and manage Admin and Manager accounts.</p>
+        </div>
+        <a href="/Admin/CreateStaff" class="inline-flex items-center justify-center rounded-md text-sm font-medium bg-primary text-primary-foreground hover:bg-primary/90 h-10 px-4 gap-2 transition-colors">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><line x1="19" y1="8" x2="19" y2="14"></line><line x1="22" y1="11" x2="16" y2="11"></line></svg>
+            Add Staff
+        </a>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded-xl mb-6" role="alert">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    <div class="bg-card border rounded-xl shadow-sm overflow-hidden">
+        <table class="w-full text-sm text-left">
+            <thead class="text-xs uppercase bg-muted/60 text-muted-foreground border-b border-border">
+                <tr>
+                    <th class="px-6 py-4">Username</th>
+                    <th class="px-6 py-4">Role</th>
+                    <th class="px-6 py-4">Created</th>
+                    <th class="px-6 py-4 text-right">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var user in Model)
+                {
+                    var roleColor = user.Role switch {
+                        UserRole.Admin   => "bg-purple-100 text-purple-700",
+                        UserRole.Manager => "bg-blue-100 text-blue-700",
+                        _               => "bg-gray-100 text-gray-600"
+                    };
+                    <tr class="border-b border-border last:border-0 hover:bg-muted/30 transition-colors">
+                        <td class="px-6 py-4">
+                            <div class="flex items-center gap-3">
+                                <div class="w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-primary"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                                </div>
+                                <span class="font-medium text-foreground">@user.Username</span>
+                            </div>
+                        </td>
+                        <td class="px-6 py-4">
+                            <span class="inline-flex items-center text-xs font-semibold px-2.5 py-1 rounded-full @roleColor">@user.Role</span>
+                        </td>
+                        <td class="px-6 py-4 text-muted-foreground">@user.CreatedAt.ToLocalTime().ToString("MMM dd, yyyy")</td>
+                        <td class="px-6 py-4">
+                            @if (user.Role != UserRole.Admin)
+                            {
+                                <div class="flex justify-end gap-2">
+                                    <!-- Change Role -->
+                                    <form asp-action="ChangeStaffRole" asp-controller="Admin" method="post" class="flex gap-1.5">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@user.Id" />
+                                        <select name="newRole" class="h-9 rounded-md border border-input bg-background px-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring">
+                                            @foreach (var role in new[] { UserRole.Manager, UserRole.Admin })
+                                            {
+                                                if (role == user.Role)
+                                                { <option value="@role" selected>@role</option> }
+                                                else
+                                                { <option value="@role">@role</option> }
+                                            }
+                                        </select>
+                                        <button type="submit" class="inline-flex items-center justify-center rounded-md text-sm font-medium border border-input bg-background hover:bg-accent h-9 px-3 transition-colors">
+                                            Change
+                                        </button>
+                                    </form>
+                                    <!-- Delete -->
+                                    <form asp-action="DeleteStaff" asp-controller="Admin" method="post" onsubmit="return confirm('Remove this staff account?')">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@user.Id" />
+                                        <button type="submit" class="inline-flex items-center justify-center rounded-md text-sm font-medium border border-red-200 text-red-600 hover:bg-red-50 h-9 px-3 gap-1.5 transition-colors">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path></svg>
+                                            Remove
+                                        </button>
+                                    </form>
+                                </div>
+                            }
+                            else
+                            {
+                                <span class="text-xs text-muted-foreground text-right block">Protected</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        @if (!Model.Any())
+        {
+            <div class="text-center py-12 text-muted-foreground">No staff accounts found.</div>
+        }
+    </div>
+</div>

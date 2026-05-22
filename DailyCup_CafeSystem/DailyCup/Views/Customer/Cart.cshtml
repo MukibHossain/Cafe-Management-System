@@ -1,0 +1,372 @@
+@model List<DailyCup.Models.CartItem>
+
+@{
+    ViewData["Title"] = "Your Cart";
+    decimal subtotal = Model.Sum(x => x.Total);
+}
+
+<style>
+    body {
+        background-color: #fcfaf8;
+        /* soft coffee background */
+    }
+
+    .cart-wrapper {
+        min-height: calc(100vh - 8rem);
+        padding: 3rem 1rem;
+        max-width: 1152px;
+        margin: 0 auto;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .cart-header {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: #4a2e1b;
+        margin-bottom: 2rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .cart-header a {
+        color: #8b5a2b;
+        text-decoration: none;
+        transition: color 0.3s;
+    }
+
+    .cart-header a:hover {
+        color: #4a2e1b;
+    }
+
+    .cart-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 2rem;
+    }
+
+    @@media(min-width: 1024px) {
+        .cart-grid {
+            grid-template-columns: 2fr 1fr;
+        }
+    }
+
+    .cart-items-container {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+
+    .cart-item {
+        background: #ffffff;
+        border-radius: 16px;
+        padding: 1.5rem;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 1.5rem;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+        border: 1px solid #f0e6dd;
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .cart-item:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.06);
+    }
+
+    .cart-item-img {
+        width: 100px;
+        height: 100px;
+        border-radius: 12px;
+        object-fit: cover;
+        background: #f5f0eb;
+    }
+
+    .cart-item-details {
+        flex: 1;
+        min-width: 200px;
+    }
+
+    .cart-item-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #4a2e1b;
+        margin: 0 0 0.5rem 0;
+    }
+
+    .cart-item-price {
+        font-size: 1rem;
+        color: #8b5a2b;
+        font-weight: 500;
+        margin: 0;
+    }
+
+    /* Dedicated Quantity Container without overlapping forms */
+    .quantity-control {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: #fcfaf8;
+        padding: 0.5rem;
+        border-radius: 50px;
+        border: 1px solid #eaddd3;
+    }
+
+    .qty-btn {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        border: none;
+        background: #ffffff;
+        color: #4a2e1b;
+        font-size: 1.2rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        transition: all 0.2s;
+    }
+
+    .qty-btn:hover:not(:disabled) {
+        background: #4a2e1b;
+        color: #ffffff;
+    }
+
+    .qty-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    .qty-text {
+        font-weight: 600;
+        width: 20px;
+        text-align: center;
+        color: #4a2e1b;
+    }
+
+    .cart-item-total {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: #4a2e1b;
+        min-width: 80px;
+        text-align: right;
+    }
+
+    .remove-btn {
+        background: none;
+        border: none;
+        color: #d9534f;
+        cursor: pointer;
+        padding: 0.5rem;
+        border-radius: 8px;
+        transition: background 0.2s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .remove-btn:hover {
+        background: #fdf0f0;
+    }
+
+    /* Summary Card */
+    .summary-card {
+        background: #ffffff;
+        border-radius: 16px;
+        padding: 2rem;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+        border: 1px solid #f0e6dd;
+        position: sticky;
+        top: 100px;
+    }
+
+    .summary-title {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #4a2e1b;
+        margin: 0 0 1.5rem 0;
+        padding-bottom: 1rem;
+        border-bottom: 2px solid #f5f0eb;
+    }
+
+    .summary-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 1rem;
+        color: #6b5a4d;
+        font-size: 1rem;
+    }
+
+    .summary-total {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 1.5rem;
+        padding-top: 1.5rem;
+        border-top: 2px solid #f5f0eb;
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #4a2e1b;
+    }
+
+    .checkout-btn {
+        width: 100%;
+        padding: 1rem;
+        background-color: #6f4e37;
+        color: white;
+        border: none;
+        border-radius: 12px;
+        font-size: 1.1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.3s, transform 0.2s;
+        margin-top: 2rem;
+        text-decoration: none;
+        display: block;
+        text-align: center;
+    }
+
+    .checkout-btn:hover {
+        background-color: #5a3825;
+        transform: translateY(-2px);
+    }
+
+    .continue-btn {
+        width: 100%;
+        padding: 1rem;
+        background-color: transparent;
+        color: #6f4e37;
+        border: 2px solid #6f4e37;
+        border-radius: 12px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        margin-top: 1rem;
+        text-decoration: none;
+        display: block;
+        text-align: center;
+    }
+
+    .continue-btn:hover {
+        background-color: #fcfaf8;
+        color: #4a2e1b;
+    }
+</style>
+
+<div class="cart-wrapper">
+    <div class="cart-header">
+        <a href="/Customer" title="Back to Menu">
+            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m15 18-6-6 6-6"></path>
+            </svg>
+        </a>
+        <span>Your Cart</span>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="text-center py-20 bg-white rounded-2xl shadow-sm border border-[#f0e6dd]">
+            <h2 class="text-3xl font-bold text-[#4a2e1b] mb-4">Your cart is empty</h2>
+            <p class="text-[#8b5a2b] mb-8 text-lg">Add some delicious items from our menu!</p>
+            <a href="/Customer"
+                class="inline-block bg-[#6f4e37] text-white px-8 py-3 rounded-full font-semibold hover:bg-[#5a3825] transition-colors">
+                Browse Menu
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="cart-grid">
+            <!-- Cart Items -->
+            <div class="cart-items-container">
+                @foreach (var item in Model)
+                {
+                    <div class="cart-item">
+                        <img src="@item.ImageUrl" alt="@item.ProductName" class="cart-item-img"
+                            onerror="this.src='/images/placeholder.svg'" />
+
+                        <div class="cart-item-details">
+                            <h3 class="cart-item-title">@item.ProductName</h3>
+                            <p class="cart-item-price">৳@item.UnitPrice.ToString("F2") each</p>
+                        </div>
+
+                        <!-- Proper Quantity Controls Without Overlap -->
+                        <div class="quantity-control">
+                            <form asp-action="UpdateCart" asp-controller="Customer" method="post"
+                                style="margin: 0; display: inline-block;">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="productId" value="@item.ProductId" />
+                                <input type="hidden" name="quantity" value="@(item.Quantity - 1)" />
+                                <button type="submit" class="qty-btn" @(item.Quantity <= 1 ? "disabled" : "")>-</button>
+                            </form>
+
+                            <span class="qty-text">@item.Quantity</span>
+
+                            <form asp-action="UpdateCart" asp-controller="Customer" method="post"
+                                style="margin: 0; display: inline-block;">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="productId" value="@item.ProductId" />
+                                <input type="hidden" name="quantity" value="@(item.Quantity + 1)" />
+                                <button type="submit" class="qty-btn">+</button>
+                            </form>
+                        </div>
+
+                        <div class="cart-item-total">
+                            ৳@item.Total.ToString("F2")
+                        </div>
+
+                        <form asp-action="RemoveFromCart" asp-controller="Customer" method="post" style="margin: 0;">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="productId" value="@item.ProductId" />
+                            <button type="submit" class="remove-btn" title="Remove Item">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M3 6h18"></path>
+                                    <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
+                                    <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
+                                </svg>
+                            </button>
+                        </form>
+                    </div>
+                }
+            </div>
+
+            <!-- Order Summary -->
+            <div>
+                <div class="summary-card">
+                    <h3 class="summary-title">Order Summary</h3>
+
+                    @foreach (var item in Model)
+                    {
+                        <div class="summary-row">
+                            <span
+                                style="font-weight: 500; text-overflow: ellipsis; overflow: hidden; white-space: nowrap; max-width: 60%;">@item.ProductName
+                                × @item.Quantity</span>
+                            <span style="font-weight: 600; color: #4a2e1b;">৳@item.Total.ToString("F2")</span>
+                        </div>
+                    }
+
+                    <div class="summary-row" style="margin-top: 1.5rem;">
+                        <span>Subtotal</span>
+                        <span style="font-weight: 600; color: #4a2e1b;">৳@subtotal.ToString("F2")</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Tax</span>
+                        <span style="font-weight: 600; color: #4a2e1b;">৳0.00</span>
+                    </div>
+
+                    <div class="summary-total">
+                        <span>Total</span>
+                        <span>৳@subtotal.ToString("F2")</span>
+                    </div>
+
+                    <a href="/Customer/Checkout" class="checkout-btn">Proceed to Checkout</a>
+                    <a href="/Customer" class="continue-btn">Continue Shopping</a>
+                </div>
+            </div>
+        </div>
+    }
+</div>

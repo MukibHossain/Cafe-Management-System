@@ -1,0 +1,78 @@
+@model DailyCup.Models.Product
+
+@{
+    ViewData["Title"] = "Edit Product";
+}
+
+<div class="container pt-28 pb-12 max-w-2xl min-h-[calc(100vh-8rem)]">
+    <div class="flex items-center justify-between mb-8">
+        <h1 class="text-4xl font-display font-bold tracking-tight">Edit Product</h1>
+        <a href="/Admin/Menu" class="text-sm font-medium text-muted-foreground hover:text-foreground underline">Back to Menu</a>
+    </div>
+
+    <div class="bg-card border rounded-xl shadow-sm p-6">
+        <form asp-action="EditProduct" method="post" enctype="multipart/form-data" class="space-y-4">
+            <div asp-validation-summary="ModelOnly" class="text-destructive text-sm font-medium mb-4"></div>
+            <input type="hidden" asp-for="Id" />
+
+            <div class="flex items-center gap-4 mb-4">
+                <img src="@Model.ImageUrl" class="w-16 h-16 rounded object-cover bg-muted border" alt="Preview" />
+                <div class="text-sm font-semibold text-muted-foreground">Current Image Preview</div>
+            </div>
+
+            <div class="space-y-2">
+                <label asp-for="Name" class="text-sm font-medium leading-none"></label>
+                <input asp-for="Name" class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2" required />
+                <span asp-validation-for="Name" class="text-xs text-destructive"></span>
+            </div>
+
+            <div class="space-y-2">
+                <label asp-for="Description" class="text-sm font-medium leading-none"></label>
+                <textarea asp-for="Description" class="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"></textarea>
+                <span asp-validation-for="Description" class="text-xs text-destructive"></span>
+            </div>
+
+            <div class="space-y-2">
+                <label asp-for="Category" class="text-sm font-medium leading-none"></label>
+                <select asp-for="Category" class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
+                    <option value="Coffee">Coffee</option>
+                    <option value="Cold Drinks">Cold Drinks</option>
+                    <option value="Tea">Tea</option>
+                    <option value="Pastries">Pastries</option>
+                    <option value="Drinks">Drinks</option>
+                </select>
+                <span asp-validation-for="Category" class="text-xs text-destructive"></span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+                <div class="space-y-2">
+                    <label asp-for="Price" class="text-sm font-medium leading-none"></label>
+                    <input asp-for="Price" type="number" step="0.01" class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2" required />
+                    <span asp-validation-for="Price" class="text-xs text-destructive"></span>
+                </div>
+
+                <div class="space-y-2 flex flex-col justify-end pb-2">
+                    <label class="flex items-center gap-2 cursor-pointer leading-none">
+                        <input asp-for="IsAvailable" type="checkbox" class="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary" />
+                        <span class="text-sm font-medium">Available for Sale</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="space-y-2">
+                <label for="imageFile" class="text-sm font-medium leading-none">Change Image (Optional)</label>
+                <input type="file" id="imageFile" name="imageFile" accept="image/*" class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2" />
+                <input type="hidden" asp-for="ImageUrl" />
+                <p class="text-xs text-muted-foreground">Leave blank to keep the current image.</p>
+            </div>
+
+            <button type="submit" class="inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors bg-primary text-primary-foreground hover:bg-primary/90 h-10 px-4 w-full mt-4">
+                Save Changes
+            </button>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

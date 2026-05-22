@@ -1,0 +1,29 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.5.2.0
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "DailyCup_CafeSystem", "DailyCup_CafeSystem", "{4A598FB7-65FB-742B-68A7-393E63791FB0}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DailyCup", "DailyCup_CafeSystem\DailyCup\DailyCup.csproj", "{FC5773F9-9331-6C5B-D9CB-3678C69DCCE7}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{FC5773F9-9331-6C5B-D9CB-3678C69DCCE7}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{FC5773F9-9331-6C5B-D9CB-3678C69DCCE7}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{FC5773F9-9331-6C5B-D9CB-3678C69DCCE7}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{FC5773F9-9331-6C5B-D9CB-3678C69DCCE7}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{FC5773F9-9331-6C5B-D9CB-3678C69DCCE7} = {4A598FB7-65FB-742B-68A7-393E63791FB0}
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {570298D0-32E2-4E23-A7F2-B697E6888E4F}
+	EndGlobalSection
+EndGlobal

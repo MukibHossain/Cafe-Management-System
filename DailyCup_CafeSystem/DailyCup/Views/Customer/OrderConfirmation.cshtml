@@ -1,0 +1,76 @@
+@model DailyCup.Models.Order
+
+@{
+    ViewData["Title"] = "Order Confirmed!";
+}
+
+<div class="container pt-28 pb-12 max-w-2xl mx-auto text-center">
+    <!-- Success Icon -->
+    <div class="w-20 h-20 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-6">
+        <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+            class="text-green-600">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+            <polyline points="22 4 12 14.01 9 11.01"></polyline>
+        </svg>
+    </div>
+
+    <h1 class="text-4xl font-display font-bold tracking-tight text-foreground mb-3">Order Confirmed!</h1>
+    <p class="text-muted-foreground text-lg mb-2">Thank you for your order, <strong>@User.Identity?.Name</strong>!</p>
+    <p class="text-sm text-muted-foreground mb-8">Order #@Model.Id has been placed and is being prepared. The manager
+        will update your order status shortly.</p>
+
+    <!-- Order Details -->
+    <div class="bg-card border rounded-xl p-6 shadow-sm text-left mb-8">
+        <div class="flex items-center justify-between mb-5 pb-4 border-b border-border">
+            <div>
+                <p class="text-xs text-muted-foreground uppercase tracking-wide">Order Number</p>
+                <p class="font-bold text-xl text-primary">#@Model.Id</p>
+            </div>
+            <div class="text-right">
+                <p class="text-xs text-muted-foreground uppercase tracking-wide">Date</p>
+                <p class="font-medium">@Model.OrderDate.ToLocalTime().ToString("MMM dd, yyyy h:mm tt")</p>
+            </div>
+            <div class="text-right">
+                <p class="text-xs text-muted-foreground uppercase tracking-wide">Status</p>
+                <span
+                    class="inline-flex items-center gap-1 bg-amber-100 text-amber-700 text-xs font-semibold px-2.5 py-1 rounded-full">
+                    <span class="w-1.5 h-1.5 rounded-full bg-amber-500 inline-block"></span>
+                    @Model.Status
+                </span>
+            </div>
+        </div>
+
+        <!-- Items -->
+        <div class="space-y-3 mb-5">
+            @foreach (var detail in Model.OrderDetails)
+            {
+                <div class="flex justify-between items-center text-sm">
+                    <div class="flex items-center gap-2">
+                        <span
+                            class="bg-primary/10 text-primary px-2 py-0.5 rounded text-xs font-semibold">@detail.Quantity×</span>
+                        <span>@(detail.Product?.Name ?? "Item")</span>
+                    </div>
+                    <span class="font-medium">৳@((detail.Quantity * detail.UnitPrice).ToString("F2"))</span>
+                </div>
+            }
+        </div>
+
+        <div class="border-t border-border pt-4 flex justify-between font-bold text-lg">
+            <span>Total Paid</span>
+            <span class="text-primary">৳@Model.TotalAmount.ToString("F2")</span>
+        </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="flex gap-4 justify-center flex-wrap">
+        <a href="/Customer/MyOrders"
+            class="inline-flex items-center justify-center rounded-md text-sm font-medium border border-input bg-background hover:bg-accent hover:text-accent-foreground h-11 px-6 gap-2 transition-colors">
+            View My Orders
+        </a>
+        <a href="/Customer"
+            class="inline-flex items-center justify-center rounded-md text-sm font-medium bg-primary text-primary-foreground hover:bg-primary/90 h-11 px-6 gap-2 transition-colors">
+            Order More ’
+        </a>
+    </div>
+</div>
